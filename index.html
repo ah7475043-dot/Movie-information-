@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Red Cinema Guide</title>
+  <style>
+    :root {
+      --bg: #0c090a;
+      --card: #191214;
+      --card-2: #24171a;
+      --red: #e11d48;
+      --red-dark: #9f1239;
+      --text: #f9fafb;
+      --muted: #b8a9ae;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* Language Selector Screen */
+    #langScreen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      background: radial-gradient(circle at top, rgba(225, 29, 72, 0.3), transparent 60%), var(--bg);
+      text-align: center;
+    }
+    .brand-badge {
+      background: rgba(225, 29, 72, 0.16);
+      border: 1px solid rgba(225, 29, 72, 0.45);
+      color: #fda4af;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+    }
+    #langScreen h1 { font-size: 28px; margin-bottom: 8px; }
+    #langScreen p { color: var(--muted); font-size: 14px; margin-bottom: 28px; max-width: 340px; }
+    .lang-stack {
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .lang-btn {
+      width: 100%;
+      padding: 18px 20px;
+      font-size: 20px;
+      font-weight: 800;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: linear-gradient(135deg, var(--red), var(--red-dark));
+      color: #fff;
+      cursor: pointer;
+    }
+    .lang-btn.secondary {
+      background: var(--card-2);
+      border-color: rgba(225, 29, 72, 0.5);
+    }
+
+    /* Main App */
+    #appScreen { display: none; padding-bottom: 48px; }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(12, 9, 10, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .app-title { font-size: 18px; font-weight: 800; }
+    .app-title span { color: var(--red); }
+    .switch-btn {
+      background: var(--card-2);
+      color: #fff;
+      border: 1px solid rgba(225, 29, 72, 0.5);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .container { max-width: 760px; margin: 0 auto; padding: 14px 16px; }
+    .search-box {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: #fff;
+      font-size: 14px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--red); }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+    }
+    .chip {
+      flex: 0 0 auto;
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--red);
+      color: #fff;
+      border-color: var(--red);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 6px 0 10px;
+    }
+    .section-head h2 { font-size: 16px; }
+    .clear-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: #fda4af;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      display: none;
+    }
+
+    .stars-row {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+    .star-card {
+      flex: 0 0 auto;
+      width: 92px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .star-card.active {
+      border-color: var(--red);
+      box-shadow: 0 0 0 1px var(--red);
+    }
+    .avatar {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 6px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--red), #4c0519);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+    }
+    .star-name { font-size: 11.5px; font-weight: 700; line-height: 1.25; }
+
+    .movie-list { display: flex; flex-direction: column; gap: 12px; }
+    .movie-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+    }
+    .movie-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .movie-title { font-size: 18px; font-weight: 800; color: #fff; }
+    .year-tag {
+      background: rgba(225, 29, 72, 0.18);
+      color: #fda4af;
+      border: 1px solid rgba(225, 29, 72, 0.4);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .summary { color: #e5e7eb; font-size: 13.5px; margin-bottom: 10px; }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 5px;
+      background: var(--card-2);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+    }
+    .meta-label { color: var(--muted); font-weight: 600; }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 30px 10px;
+      background: var(--card);
+      border-radius: 14px;
+      border: 1px dashed var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Language Selection Screen -->
+  <section id="langScreen">
+    <div class="brand-badge">RED CINEMA GUIDE</div>
+    <h1>ভাষা নির্বাচন করুন / Choose Language</h1>
+    <p>বাংলা অথবা English — যেকোনো একটিতে চাপ দিলে পুরো অ্যাপ সেই ভাষায় দেখাবে।</p>
+    <div class="lang-stack">
+      <button class="lang-btn" onclick="setLang('bn')">বাংলা</button>
+      <button class="lang-btn secondary" onclick="setLang('en')">English</button>
+    </div>
+  </section>
+
+  <!-- Main App Screen -->
+  <section id="appScreen">
+    <header>
+      <div class="app-title">Red Cinema <span>Guide</span></div>
+      <button class="switch-btn" id="toggleLangBtn" onclick="toggleLang()">English</button>
+    </header>
+
+    <div class="container">
+      <input type="text" id="searchInput" class="search-box" placeholder="মুভির নাম বা নায়ক-নায়িকা লিখুন..." oninput="render()" />
+
+      <div class="filter-row" id="categoryRow"></div>
+
+      <div class="section-head">
+        <h2 id="starsHeading">জনপ্রিয় তারকা</h2>
+        <button class="clear-btn" id="clearFilterBtn" onclick="filterByActor(null)">সব দেখুন</button>
+      </div>
+      <div class="stars-row" id="starsRow"></div>
+
+      <div class="section-head">
+        <h2 id="moviesHeading">মুভি তালিকা</h2>
+        <span id="movieCount" style="font-size:12px;color:#b8a9ae;"></span>
+      </div>
+      <div class="movie-list" id="movieList"></div>
+    </div>
+  </section>
+
+  <script>
+    let currentLang = "bn";
+    let selectedActor = null;
+    let selectedCat = "all";
+
+    const uiText = {
+      bn: {
+        starsHeading: "জনপ্রিয় তারকা",
+        moviesHeading: "মুভি তালিকা",
+        clearFilter: "সব তারকা দেখুন",
+        switchBtn: "English",
+        searchPh: "মুভির নাম বা নায়ক-নায়িকা লিখুন...",
+        leadLabel: "নায়ক-নায়িকা",
+        dubLabel: "ডাবিং / ভাষা",
+        profileLabel: "প্রোফাইল",
+        empty: "কোনো মুভি পাওয়া যায়নি।",
+        cats: { all: "সব", hindi: "হিন্দি", chinese: "চাইনিজ", south: "সাউথ/ডাব", bangla: "বাংলা" }
+      },
+      en: {
+        starsHeading: "Popular Stars",
+        moviesHeading: "Movie List",
+        clearFilter: "All Stars",
+        switchBtn: "বাংলা",
+        searchPh: "Search movie or actor name...",
+        leadLabel: "Lead Cast",
+        dubLabel: "Dubs / Languages",
+        profileLabel: "Profile",
+        empty: "No movies found.",
+        cats: { all: "All", hindi: "Hindi", chinese: "Chinese", south: "South/Dub", bangla: "Bangla" }
+      }
+    };
+
+    const actors = [
+      { id: "ranbir", initials: "RK", name: { bn: "রণবীর কাপুর", en: "Ranbir Kapoor" } },
+      { id: "akshay", initials: "AK", name: { bn: "অক্ষয় কুমার", en: "Akshay Kumar" } },
+      { id: "salman", initials: "SK", name: { bn: "সালমান খান", en: "Salman Khan" } },
+      { id: "aamir", initials: "AM", name: { bn: "আমির খান", en: "Aamir Khan" } },
+      { id: "hrithik", initials: "HR", name: { bn: "হৃতিক রোশন", en: "Hrithik Roshan" } },
+      { id: "ajay", initials: "AD", name: { bn: "অজয় দেবগন", en: "Ajay Devgn" } },
+      { id: "riteish", initials: "RD", name: { bn: "রিতেশ দেশমুখ", en: "Riteish Deshmukh" } },
+      { id: "lawrence", initials: "RL", name: { bn: "রাঘব লরেন্স", en: "Raghava Lawrence" } },
+      { id: "donnie", initials: "DY", name: { bn: "ডনি ইয়েন / অ্যারন", en: "Donnie Yen / Aaron" } }
+    ];
+
+    const movies = [
+      // Ranbir Kapoor
+      { year: "2009", cat: "hindi", actors: ["ranbir"], title: { bn: "আজব প্রেম কি গজব কাহানি", en: "Ajab Prem Ki Ghazab Kahani" }, summary: { bn: "এক সরল ও হাসিখুশি যুবক নিজের ভালোবাসা জয় করতে গিয়ে ভুল বোঝাবুঝি আর কমেডিতে ভরা এক মজাদার গল্পে জড়িয়ে পড়ে।", en: "A cheerful young man tries to win the girl he loves, leading to a fun mix of misunderstandings, comedy, and romance." }, cast: { bn: "রণবীর কাপুর, ক্যাটরিনা কাইফ", en: "Ranbir Kapoor, Katrina Kaif" }, dubs: { bn: "হিন্দি (মূল), টিভি/আঞ্চলিক ডাবিং", en: "Hindi (Original), TV/Regional Dubs" }, profile: { bn: "রম-কম / কমেডি", en: "Rom-Com / Comedy" } },
+      { year: "2022", cat: "hindi", actors: ["ranbir"], title: { bn: "ব্রহ্মাস্ত্র (পার্ট ওয়ান: শিবা)", en: "Brahmāstra: Part One – Shiva" }, summary: { bn: "একজন তরুণ ডিজে আবিষ্কার করে তার ভেতরে আগুনের শক্তি আছে এবং সে প্রাচীন অস্ত্রগুলো রক্ষা করার যুদ্ধে নামে।", en: "A young DJ discovers his power over fire and enters a battle to protect ancient mystical Astras from dark forces." }, cast: { bn: "রণবীর কাপুর, আলিয়া ভাট", en: "Ranbir Kapoor, Alia Bhatt" }, dubs: { bn: "হিন্দি, তামিল, তেলুগু, কন্নড়, মালায়লাম", en: "Hindi, Tamil, Telugu, Kannada, Malayalam" }, profile: { bn: "ফ্যান্টাসি অ্যাকশন / অ্যাডভেঞ্চার", en: "Fantasy Action / Adventure" } },
+      { year: "2017", cat: "hindi", actors: ["ranbir"], title: { bn: "জগ্গা জাসুস", en: "Jagga Jasoos" }, summary: { bn: "মেধাবী এক কিশোর তার নিখোঁজ পালক বাবাকে খুঁজতে গিয়ে রঙিন ও মিউজিক্যাল এক রহস্য অভিযানে বের হয়।", en: "A clever teen sets out on a whimsical musical mystery quest to find his missing adoptive father." }, cast: { bn: "রণবীর কাপুর, ক্যাটরিনা কাইফ", en: "Ranbir Kapoor, Katrina Kaif" }, dubs: { bn: "হিন্দি (মূল), ডিজিটাল ডাবিং", en: "Hindi (Original), Digital Dubs" }, profile: { bn: "মিউজিক্যাল মিস্ট্রি / অ্যাডভেঞ্চার", en: "Musical Mystery / Adventure" } },
+
+      // Akshay Kumar
+      { year: "2009", cat: "hindi", actors: ["akshay"], title: { bn: "দে দনা দন", en: "De Dana Dan" }, summary: { bn: "অর্থকষ্টে থাকা দুই বন্ধু বড়লোক হওয়ার আশায় এক হোটেলে কিডন্যাপিংয়ের ফন্দি আঁটে, যা থেকে চরম বিভ্রান্তি ও হাসির ঝড় ওঠে।", en: "Two broke friends hatch a wild scheme at a luxury hotel, sparking non-stop confusion and comedy." }, cast: { bn: "অক্ষয় কুমার, সুনীল শেঠি, ক্যাটরিনা কাইফ", en: "Akshay Kumar, Suniel Shetty, Katrina Kaif" }, dubs: { bn: "হিন্দি (মূল)", en: "Hindi (Original)" }, profile: { bn: "কমেডি এন্টারটেইনার", en: "Comedy Entertainer" } },
+      { year: "2004", cat: "hindi", actors: ["akshay"], title: { bn: "খাকি", en: "Khakee" }, summary: { bn: "একজন অভিযুক্ত আসামিকে নিরাপদে আদালতে পৌঁছে দিতে গিয়ে একদল পুলিশ অফিসার ভয়ংকর ষড়যন্ত্রের মুখোমুখি হয়।", en: "A team of police officers escorting a suspect faces deadly betrayal and conspiracies." }, cast: { bn: "অক্ষয় কুমার, অমিতাভ বচ্চন, অজয় দেবগন", en: "Akshay Kumar, Amitabh Bachchan, Ajay Devgn" }, dubs: { bn: "হিন্দি (মূল)", en: "Hindi (Original)" }, profile: { bn: "অ্যাকশন থ্রিলার", en: "Action Thriller" } },
+      { year: "2007", cat: "hindi", actors: ["akshay"], title: { bn: "নমস্তে লন্ডন", en: "Namastey London" }, summary: { bn: "লন্ডনে বড় হওয়া এক আধুনিক মেয়ে ও পাঞ্জাবের সরল যুবকের মধ্যে সংস্কৃতি, অভিমান আর ভালোবাসার মিষ্টি লড়াই।", en: "A London-raised girl and a simple Punjabi man navigate cultural clashes and unexpected love." }, cast: { bn: "অক্ষয় কুমার, ক্যাটরিনা কাইফ", en: "Akshay Kumar, Katrina Kaif" }, dubs: { bn: "হিন্দি (মূল)", en: "Hindi (Original)" }, profile: { bn: "রোমান্টিক ড্রামা", en: "Romantic Drama" } },
+      { year: "2007", cat: "hindi", actors: ["akshay"], title: { bn: "ওয়েলকাম", en: "Welcome" }, summary: { bn: "একজন সাধারণ যুবক ভুল করে দুই ডনের বোনের প্রেমে পড়ে যায়, আর তা থেকে শুরু হয় দারুণ হাসির কাণ্ডকারখানা।", en: "An ordinary guy falls for the sister of two mobsters, leading to hilarious chaos." }, cast: { bn: "অক্ষয় কুমার, ক্যাটরিনা কাইফ, নানা পাটেকর, অনিল কাপুর", en: "Akshay Kumar, Katrina Kaif, Nana Patekar, Anil Kapoor" }, dubs: { bn: "হিন্দি (মূল)", en: "Hindi (Original)" }, profile: { bn: "ক্লাসিক কমেডি", en: "Classic Comedy" } },
+      { year: "2000", cat: "hindi", actors: ["akshay"], title: { bn: "ধড়কান", en: "Dhadkan" }, summary: { bn: "একটি আবেগঘন ত্রিভুজ প্রেমের গল্প, যেখানে ভালোবাসা, ত্যাগ আর আত্মমর্যাদার লড়াই ফুটে উঠেছে।", en: "An emotional love triangle exploring devotion, sacrifice, and self-respect." }, cast: { bn: "অক্ষয় কুমার, শিল্পা শেঠি, সুনীল শেঠি", en: "Akshay Kumar, Shilpa Shetty, Suniel Shetty" }, dubs: { bn: "হিন্দি (মূল)", en: "Hindi (Original)" }, profile: { bn: "রোমান্টিক ড্রামা", en: "Romantic Drama" } },
+      { year: "2007", cat: "hindi", actors: ["akshay"], title: { bn: "ভুল ভুলাইয়া", en: "Bhool Bhulaiyaa" }, summary: { bn: "এক পুরনো রাজবাড়িতে ভূতের আতঙ্ক শুরু হলে এক মনোরোগ বিশেষজ্ঞ রহস্যের আসল সত্য বের করতে আসে।", en: "A psychiatrist arrives at an ancestral palace to uncover the truth behind a supposed haunting." }, cast: { bn: "অক্ষয় কুমার, বিদ্যা বালান, শাইনি আহুজা", en: "Akshay Kumar, Vidya Balan, Shiney Ahuja" }, dubs: { bn: "হিন্দি (মূল)", en: "Hindi (Original)" }, profile: { bn: "হরর কমেডি / মিস্ট্রি", en: "Horror Comedy / Mystery" } },
+      { year: "2011", cat: "hindi", actors: ["akshay"], title: { bn: "থ্যাংক ইউ", en: "Thank You" }, summary: { bn: "তিন বিবাহিত বন্ধুর গোপন কীর্তি ফাঁস হওয়ার পর এক গোয়েন্দা মজার ছলে তাদের সম্পর্ক ঠিক করার চেষ্টা করে।", en: "A cheeky private detective tries to fix the chaotic marriages of three unfaithful husbands." }, cast: { bn: "অক্ষয় কুমার, ববি দেওল, সুনীল শেঠি", en: "Akshay Kumar, Bobby Deol, Suniel Shetty" }, dubs: { bn: "হিন্দি (মূল)", en: "Hindi (Original)" }, profile: { bn: "কমেডি", en: "Comedy" } },
+      { year: "2004", cat: "hindi", actors: ["akshay", "salman"], title: { bn: "মুঝসে শাদি করগি", en: "Mujhse Shaadi Karogi" }, summary: { bn: "একই মেয়ের মন জয় করার জন্য রাগী যুবক ও তার দুষ্টু রুমমেটের মধ্যে দারুণ মজার প্রতিযোগিতা শুরু হয়।", en: "A short-tempered man and his mischievous roommate hilariously compete for the same woman." }, cast: { bn: "সালমান খান, অক্ষয় কুমার, প্রিয়াঙ্কা চোপড়া", en: "Salman Khan, Akshay Kumar, Priyanka Chopra" }, dubs: { bn: "হিন্দি (মূল)", en: "Hindi (Original)" }, profile: { bn: "রোমান্টিক কমেডি", en: "Romantic Comedy" } },
+      { year: "2010", cat: "hindi", actors: ["akshay"], title: { bn: "তিস মার খাঁ", en: "Tees Maar Khan" }, summary: { bn: "এক ধূর্ত প্রতারক একটা গোটা গ্রামকে বোকা বানিয়ে সিনেমার শুটিংয়ের নাটক করে বিশাল ডাকাতির পরিকল্পনা করে।", en: "A flamboyant con artist fools an entire village into thinking he is shooting a movie to pull off a huge heist." }, cast: { bn: "অক্ষয় কুমার, ক্যাটরিনা কাইফ, অক্ষয় খান্না", en: "Akshay Kumar, Katrina Kaif, Akshaye Khanna" }, dubs: { bn: "হিন্দি (মূল)", en: "Hindi (Original)" }, profile: { bn: "হেইস্ট কমেডি", en: "Heist Comedy" } },
+      { year: "2000", cat: "hindi", actors: ["akshay"], title: { bn: "হেরা ফেরি", en: "Hera Pheri" }, summary: { bn: "তিনজন অভাবী মানুষ একটা ভুল ফোনের সুযোগ নিয়ে বড়লোক হওয়ার চক্করে হাস্যকর বিপদে পড়ে যায়।", en: "Three cash-strapped men try to exploit a wrong phone call for ransom, triggering legendary comedy." }, cast: { bn: "অক্ষয় কুমার, সুনীল শেঠি, পরেশ রাওয়াল", en: "Akshay Kumar, Suniel Shetty, Paresh Rawal" }, dubs: { bn: "হিন্দি (মূল)", en: "Hindi (Original)" }, profile: { bn: "কাল্ট কমেডি", en: "Cult Comedy" } },
+      { year: "2012", cat: "hindi", actors: ["akshay"], title: { bn: "রাউডি রাঠোর", en: "Rowdy Rathore" }, summary: { bn: "এক চোরের সাথে এক সাহসী পুলিশ অফিসারের চেহারা মিলে যাওয়ায় সে দুর্নীতির বিরুদ্ধে রুখে দাঁড়ায়।", en: "A thief looks identical to a fearless cop and ends up fighting powerful local criminals." }, cast: { bn: "অক্ষয় কুমার, সোনাক্ষী সিনহা", en: "Akshay Kumar, Sonakshi Sinha" }, dubs: { bn: "হিন্দি (মূল)", en: "Hindi (Original)" }, profile: { bn: "মাস অ্যাকশন", en: "Mass Action" } },
+
+      // Housefull 1-4
+      { year: "2010", cat: "hindi", actors: ["akshay", "riteish"], title: { bn: "হাউসফুল ১", en: "Housefull 1" }, summary: { bn: "এক দুর্ভাগা যুবকের বিয়ে আর মিথ্যের জালে বন্ধুদের নিয়ে শুরু হয় হাসির চরম বিশৃঙ্খলা।", en: "An unlucky man's web of lies pulls his friends into hilarious romantic chaos." }, cast: { bn: "অক্ষয় কুমার, রিতেশ দেশমুখ, দীপিকা পাডুকোন", en: "Akshay Kumar, Riteish Deshmukh, Deepika Padukone" }, dubs: { bn: "হিন্দি (মূল)", en: "Hindi (Original)" }, profile: { bn: "ফ্র্যাঞ্চাইজি কমেডি", en: "Franchise Comedy" } },
+      { year: "2012", cat: "hindi", actors: ["akshay", "riteish"], title: { bn: "হাউসফুল ২", en: "Housefull 2" }, summary: { bn: "চারজন বন্ধু একই নাম ব্যবহার করে বড়লোক বাবাদের মেয়েদের পটাতে গেলে মজার বিভ্রান্তি তৈরি হয়।", en: "Four friends pretend to be the same rich heir to impress wealthy fathers." }, cast: { bn: "অক্ষয় কুমার, রিতেশ দেশমুখ, জন আব্রাহাম", en: "Akshay Kumar, Riteish Deshmukh, John Abraham" }, dubs: { bn: "হিন্দি (মূল)", en: "Hindi (Original)" }, profile: { bn: "মাল্টি-স্টার কমেডি", en: "Multi-Star Comedy" } },
+      { year: "2016", cat: "hindi", actors: ["akshay", "riteish"], title: { bn: "হাউসফুল ৩", en: "Housefull 3" }, summary: { bn: "তিন মেয়ের বাবা তাদের বিয়ে দিতে চায় না; তাই তিন প্রেমিক ভিন্ন ভিন্ন নাটক সাজায়।", en: "Three suitors resort to absurd disguises to win over a protective father." }, cast: { bn: "অক্ষয় কুমার, রিতেশ দেশমুখ, অভিষেক বচ্চন", en: "Akshay Kumar, Riteish Deshmukh, Abhishek Bachchan" }, dubs: { bn: "হিন্দি (মূল)", en: "Hindi (Original)" }, profile: { bn: "মাল্টি-স্টার কমেডি", en: "Multi-Star Comedy" } },
+      { year: "2019", cat: "hindi", actors: ["akshay", "riteish"], title: { bn: "হাউসফুল ৪", en: "Housefull 4" }, summary: { bn: "পুনর্জন্মের কারণে তিন ভাই ও তাদের প্রেমিকাদের অতীত ও বর্তমান মিলে দারুণ হাসির গল্প তৈরি হয়।", en: "A reincarnation mix-up scrambles the past and present lives of three brothers and their brides." }, cast: { bn: "অক্ষয় কুমার, রিতেশ দেশমুখ, ববি দেওল", en: "Akshay Kumar, Riteish Deshmukh, Bobby Deol" }, dubs: { bn: "হিন্দি (মূল)", en: "Hindi (Original)" }, profile: { bn: "পুনর্জন্ম কমেডি", en: "Reincarnation Comedy" } },
+
+      // Golmaal 1-4
+      { year: "2006", cat: "hindi", actors: ["ajay"], title: { bn: "গোলমাল ১: ফান আনলিমিটেড", en: "Golmaal: Fun Unlimited" }, summary: { bn: "চারজন দুষ্টু বন্ধু আশ্রয়ের জন্য এক অন্ধ দম্পতির বাড়িতে নাতি সেজে ঢুকে পড়ে।", en: "Four mischief-makers pose as the grandson of a blind couple for shelter." }, cast: { bn: "অজয় দেবগন, আরশাদ ওয়ারসি, তুষার কাপুর", en: "Ajay Devgn, Arshad Warsi, Tusshar Kapoor" }, dubs: { bn: "হিন্দি (মূল)", en: "Hindi (Original)" }, profile: { bn: "কমেডি ফ্র্যাঞ্চাইজি", en: "Comedy Franchise" } },
+      { year: "2008", cat: "hindi", actors: ["ajay"], title: { bn: "গোলমাল রিটার্নস (২)", en: "Golmaal Returns (2)" }, summary: { bn: "সন্দেহপ্রবণ স্ত্রীকে সামলাতে গিয়ে এক স্বামীর বানানো মিথ্যা গল্প সবাইকে বিপদে ফেলে দেয়।", en: "A white lie told to a suspicious wife snowballs into hilarious madness." }, cast: { bn: "অজয় দেবগন, কারিনা কাপুর, আরশাদ ওয়ারসি", en: "Ajay Devgn, Kareena Kapoor, Arshad Warsi" }, dubs: { bn: "হিন্দি (মূল)", en: "Hindi (Original)" }, profile: { bn: "কমেডি ফ্র্যাঞ্চাইজি", en: "Comedy Franchise" } },
+      { year: "2010", cat: "hindi", actors: ["ajay"], title: { bn: "গোলমাল ৩", en: "Golmaal 3" }, summary: { bn: "দুই সৎ ভাইয়ের ঝগড়াটে পরিবারকে এক করতে গিয়ে দারুণ কমেডি জমে ওঠে।", en: "Two rival step-families clash relentlessly in this slapstick riot." }, cast: { bn: "অজয় দেবগন, কারিনা কাপুর, মিঠুন চক্রবর্তী", en: "Ajay Devgn, Kareena Kapoor, Mithun Chakraborty" }, dubs: { bn: "হিন্দি (মূল)", en: "Hindi (Original)" }, profile: { bn: "কমেডি ফ্র্যাঞ্চাইজি", en: "Comedy Franchise" } },
+      { year: "2017", cat: "hindi", actors: ["ajay"], title: { bn: "গোলমাল অ্যাগেইন (৪)", en: "Golmaal Again (4)" }, summary: { bn: "অজয়ের দল এক ভুতুড়ে বাড়িতে গিয়ে এক বন্ধুসুলভ আত্মার সাথে দেখা করে।", en: "The Golmaal gang stumbles into a haunted mansion and meets a friendly ghost." }, cast: { bn: "অজয় দেবগন, পরিনীতি চোপড়া, তাবু", en: "Ajay Devgn, Parineeti Chopra, Tabu" }, dubs: { bn: "হিন্দি (মূল)", en: "Hindi (Original)" }, profile: { bn: "হরর কমেডি", en: "Horror Comedy" } },
+
+      // Dhamaal 1-4
+      { year: "2007", cat: "hindi", actors: [], title: { bn: "ধামাল ১", en: "Dhamaal 1" }, summary: { bn: "চারজন অকর্মণ্য বন্ধু লুকানো গুপ্তধনের খোঁজে পাগলামিতে ভরা দৌড়ে নামে।", en: "Four lazy friends race recklessly to find hidden treasure under a giant W." }, cast: { bn: "সঞ্জয় দত্ত, আরশাদ ওয়ারসি, রিতেশ দেশমুখ", en: "Sanjay Dutt, Arshad Warsi, Riteish Deshmukh" }, dubs: { bn: "হিন্দি (মূল)", en: "Hindi (Original)" }, profile: { bn: "অ্যাডভেঞ্চার কমেডি", en: "Adventure Comedy" } },
+      { year: "2011", cat: "hindi", actors: ["riteish"], title: { bn: "ডাবল ধামাল (২)", en: "Double Dhamaal (2)" }, summary: { bn: "বড়লোক হওয়ার লোভে পুরনো বন্ধুরা আবার কবিরের পেছনে নতুন ফন্দি নিয়ে লাগে।", en: "The gang tries to con their wealthy rival Kabir, only to get outsmarted." }, cast: { bn: "সঞ্জয় দত্ত, আরশাদ ওয়ারসি, রিতেশ দেশমুখ", en: "Sanjay Dutt, Arshad Warsi, Riteish Deshmukh" }, dubs: { bn: "হিন্দি (মূল)", en: "Hindi (Original)" }, profile: { bn: "কমেডি ফ্র্যাঞ্চাইজি", en: "Comedy Franchise" } },
+      { year: "2019", cat: "hindi", actors: ["ajay", "riteish"], title: { bn: "টোটাল ধামাল (৩)", en: "Total Dhamaal (3)" }, summary: { bn: "৫০ কোটি টাকার লোভ দেখিয়ে একদল অদ্ভুত মানুষকে চিড়িয়াখানার দিকে ছুটতে হয়।", en: "A group of eccentric characters races through wild obstacles for 50 crore rupees." }, cast: { bn: "অজয় দেবগন, অনিল কাপুর, মাধুরী দীক্ষিত, রিতেশ দেশমুখ", en: "Ajay Devgn, Anil Kapoor, Madhuri Dixit, Riteish Deshmukh" }, dubs: { bn: "হিন্দি (মূল)", en: "Hindi (Original)" }, profile: { bn: "মাল্টি-স্টার কমেডি", en: "Multi-Star Comedy" } },
+      { year: "2026", cat: "hindi", actors: ["ajay", "riteish"], title: { bn: "ধামাল ৪", en: "Dhamaal 4" }, summary: { bn: "ধামাল সিরিজের চতুর্থ কিস্তি—আবারও হাসির অ্যাডভেঞ্চার আর মাল্টি-স্টার ধামাকা।", en: "The fourth installment of the Dhamaal comedy franchise bringing back the madcap gang." }, cast: { bn: "অজয় দেবগন, রিতেশ দেশমুখ, আরশাদ ওয়ারসি", en: "Ajay Devgn, Riteish Deshmukh, Arshad Warsi" }, dubs: { bn: "হিন্দি (মূল)", en: "Hindi (Original)" }, profile: { bn: "কমেডি ফ্র্যাঞ্চাইজি", en: "Comedy Franchise" } },
+
+      // Masti 1-4
+      { year: "2004", cat: "hindi", actors: ["ajay", "riteish"], title: { bn: "মাস্তি ১", en: "Masti 1" }, summary: { bn: "তিন বিবাহিত বন্ধু একঘেয়েমি কাটাতে গিয়ে মজার ব্ল্যাকমেইল ও বিপদে পড়ে যায়।", en: "Three bored married friends get tangled in a hilarious blackmail plot." }, cast: { bn: "বিবেক ওবেরয়, রিতেশ দেশমুখ, আফতাব, অজয় দেবগন", en: "Vivek Oberoi, Riteish Deshmukh, Aftab, Ajay Devgn" }, dubs: { bn: "হিন্দি (মূল)", en: "Hindi (Original)" }, profile: { bn: "কমেডি", en: "Comedy" } },
+      { year: "2013", cat: "hindi", actors: ["riteish"], title: { bn: "গ্র্যান্ড মাস্তি (২)", en: "Grand Masti (2)" }, summary: { bn: "কলেজ রিইউনিয়নে গিয়ে তিন বন্ধুর কীর্তি আবারও হাসির বিশৃঙ্খলা তৈরি করে।", en: "A college reunion sends the trio spiraling into outrageous trouble." }, cast: { bn: "বিবেক ওবেরয়, রিতেশ দেশমুখ, আফতাব", en: "Vivek Oberoi, Riteish Deshmukh, Aftab" }, dubs: { bn: "হিন্দি (মূল)", en: "Hindi (Original)" }, profile: { bn: "কমেডি ফ্র্যাঞ্চাইজি", en: "Comedy Franchise" } },
+      { year: "2016", cat: "hindi", actors: ["riteish"], title: { bn: "গ্রেট গ্র্যান্ড মাস্তি (৩)", en: "Great Grand Masti (3)" }, summary: { bn: "এক পুরনো বাড়িতে গিয়ে তিন বন্ধু এক অদ্ভুত ভৌতিক কমেডি পরিস্থিতির মুখোমুখি হয়।", en: "The trio visits an ancestral house and lands in a spooky comedy mess." }, cast: { bn: "রিতেশ দেশমুখ, বিবেক ওবেরয়, আফতাব", en: "Riteish Deshmukh, Vivek Oberoi, Aftab" }, dubs: { bn: "হিন্দি (মূল)", en: "Hindi (Original)" }, profile: { bn: "হরর কমেডি", en: "Horror Comedy" } },
+      { year: "2025", cat: "hindi", actors: ["riteish"], title: { bn: "মাস্তি ৪", en: "Masti 4" }, summary: { bn: "জনপ্রিয় মাস্তি ফ্র্যাঞ্চাইজির চতুর্থ পর্ব—তিন বন্ধুর নতুন মজার অভিযান।", en: "The fourth chapter of the Masti franchise reuniting the original trio." }, cast: { bn: "রিতেশ দেশমুখ, বিবেক ওবেরয়, আফতাব", en: "Riteish Deshmukh, Vivek Oberoi, Aftab" }, dubs: { bn: "হিন্দি (মূল)", en: "Hindi (Original)" }, profile: { bn: "কমেডি ফ্র্যাঞ্চাইজি", en: "Comedy Franchise" } },
+
+      // Salman Khan
+      { year: "2021", cat: "hindi", actors: ["salman"], title: { bn: "রাধে", en: "Radhe" }, summary: { bn: "মুম্বাইয়ের ড্রাগ মাফিয়াদের খতম করতে স্পেশাল অফিসার রাধে মাঠে নামে।", en: "Encounter specialist Radhe takes on a ruthless drug syndicate in Mumbai." }, cast: { bn: "সালমান খান, দিশা পাটানি, রণদীপ হুদা", en: "Salman Khan, Disha Patani, Randeep Hooda" }, dubs: { bn: "হিন্দি (মূল)", en: "Hindi (Original)" }, profile: { bn: "অ্যাকশন", en: "Action" } },
+      { year: "2015", cat: "hindi", actors: ["salman"], title: { bn: "বজরঙ্গি ভাইজান", en: "Bajrangi Bhaijaan" }, summary: { bn: "এক সরল মানুষ হারিয়ে যাওয়া এক কথা না বলতে পারা শিশুকে সীমান্ত পেরিয়ে তার মায়ের কাছে পৌঁছে দেয়।", en: "A kind-hearted man risks everything to reunite a mute lost girl with her family." }, cast: { bn: "সালমান খান, কারিনা কাপুর", en: "Salman Khan, Kareena Kapoor" }, dubs: { bn: "হিন্দি (মূল)", en: "Hindi (Original)" }, profile: { bn: "ইমোশনাল ড্রামা", en: "Emotional Drama" } },
+      { year: "2010", cat: "hindi", actors: ["salman"], title: { bn: "দাবাং", en: "Dabangg" }, summary: { bn: "নির্ভীক ও মজার পুলিশ অফিসার চুলবুল পাণ্ডে দুর্নীতিবাজ রাজনীতিবিদের সাথে লড়াই করে।", en: "Fearless cop Chulbul Pandey battles corrupt local politicians with swagger." }, cast: { bn: "সালমান খান, সোনাক্ষী সিনহা", en: "Salman Khan, Sonakshi Sinha" }, dubs: { bn: "হিন্দি (মূল)", en: "Hindi (Original)" }, profile: { bn: "মাস অ্যাকশন", en: "Mass Action" } },
+
+      // Aamir Khan
+      { year: "2009", cat: "hindi", actors: ["aamir"], title: { bn: "৩ ইডিয়টস", en: "3 Idiots" }, summary: { bn: "ইঞ্জিনিয়ারিং কলেজের তিন বন্ধুর মাধ্যমে শিক্ষাব্যবস্থার চাপ আর স্বপ্নের পেছনে ছোটার দারুণ গল্প।", en: "Three engineering friends challenge rote learning and inspire each other to chase passion." }, cast: { bn: "আমির খান, আর মাধবন, শর্মন জোশী, কারিনা কাপুর", en: "Aamir Khan, R. Madhavan, Sharman Joshi, Kareena Kapoor" }, dubs: { bn: "হিন্দি (মূল)", en: "Hindi (Original)" }, profile: { bn: "কমেডি ড্রামা", en: "Comedy Drama" } },
+      { year: "2014", cat: "hindi", actors: ["aamir"], title: { bn: "পিকে", en: "PK" }, summary: { bn: "পৃথিবীতে আসা এক ভিনগ্রহী নিজের রিমোট খুঁজতে গিয়ে মানুষের ধর্মীয় ও সামাজিক নিয়ম নিয়ে প্রশ্ন তোলে।", en: "An innocent alien searches for his lost remote while questioning human beliefs." }, cast: { bn: "আমির খান, আনুশকা শর্মা", en: "Aamir Khan, Anushka Sharma" }, dubs: { bn: "হিন্দি (মূল)", en: "Hindi (Original)" }, profile: { bn: "সায়েন্স ফিকশন কমেডি", en: "Sci-Fi Comedy" } },
+      { year: "1996", cat: "hindi", actors: ["aamir"], title: { bn: "রাজা হিন্দুস্তানি", en: "Raja Hindustani" }, summary: { bn: "এক সরল ট্যাক্সি চালক ও ধনী পরিবারের মেয়ের ভালোবাসা, যাকে পারিবারিক ষড়যন্ত্রের মুখোমুখি হতে হয়।", en: "A humble cab driver and a wealthy woman fight family obstacles to protect their love." }, cast: { bn: "আমির খান, কারিশমা কাপুর", en: "Aamir Khan, Karisma Kapoor" }, dubs: { bn: "হিন্দি (মূল)", en: "Hindi (Original)" }, profile: { bn: "ক্লাসিক রোমান্স", en: "Classic Romance" } },
+      { year: "2016", cat: "hindi", actors: ["aamir"], title: { bn: "দঙ্গল", en: "Dangal" }, summary: { bn: "সত্য ঘটনা অবলম্বনে এক বাবার নিজের দুই মেয়েকে বিশ্বমানের কুস্তিগীর বানানোর অনুপ্রেরণামূলক গল্প।", en: "True story of a father who trains his daughters to become world-class wrestlers." }, cast: { bn: "আমির খান, ফাতিমা সানা শেখ", en: "Aamir Khan, Fatima Sana Shaikh" }, dubs: { bn: "হিন্দি, তামিল, তেলুগু", en: "Hindi, Tamil, Telugu" }, profile: { bn: "স্পোর্টস বায়োপিক", en: "Sports Biopic" } },
+
+      // Hrithik Roshan
+      { year: "2006", cat: "hindi", actors: ["hrithik"], title: { bn: "কৃষ", en: "Krrish" }, summary: { bn: "অলৌকিক শক্তির অধিকারী এক যুবক সিঙ্গাপুরে গিয়ে সুপারহিরো কৃষ রূপে অন্যায়ের বিরুদ্ধে লড়ে।", en: "A superpowered young man becomes the masked hero Krrish to save lives." }, cast: { bn: "হৃতিক রোশন, প্রিয়াঙ্কা চোপড়া", en: "Hrithik Roshan, Priyanka Chopra" }, dubs: { bn: "হিন্দি, তামিল, তেলুগু", en: "Hindi, Tamil, Telugu" }, profile: { bn: "সুপারহিরো অ্যাকশন", en: "Superhero Action" } },
+      { year: "2006", cat: "hindi", actors: ["hrithik"], title: { bn: "ধুম ২", en: "Dhoom 2" }, summary: { bn: "এক দুর্ধর্ষ ও স্টাইলিশ চোরের পেছনে ছুটতে থাকে দুই পুলিশ অফিসার।", en: "A master thief pulls off breathtaking heists while being hunted by police." }, cast: { bn: "হৃতিক রোশন, ঐশ্বরিয়া রাই, অভিষেক বচ্চন", en: "Hrithik Roshan, Aishwarya Rai, Abhishek Bachchan" }, dubs: { bn: "হিন্দি, তামিল, তেলুগু", en: "Hindi, Tamil, Telugu" }, profile: { bn: "অ্যাকশন থ্রিলার", en: "Action Thriller" } },
+      { year: "2019", cat: "hindi", actors: ["hrithik"], title: { bn: "ওয়ার", en: "War" }, summary: { bn: "এক সেরা স্পাই বিদ্রোহী হয়ে গেলে তাকে থামাতে তারই প্রাক্তন ছাত্রকে দায়িত্ব দেওয়া হয়।", en: "An elite soldier is tasked with hunting down his rogue mentor across the globe." }, cast: { bn: "হৃতিক রোশন, টাইগার শ্রফ", en: "Hrithik Roshan, Tiger Shroff" }, dubs: { bn: "হিন্দি, তামিল, তেলুগু", en: "Hindi, Tamil, Telugu" }, profile: { bn: "স্পাই অ্যাকশন", en: "Spy Action" } },
+
+      // Chinese / Fantasy
+      { year: "2018", cat: "chinese", actors: [], title: { bn: "Kung Fu League (কুং ফু লিগ)", en: "Kung Fu League" }, summary: { bn: "এক কার্টুনিস্টের ইচ্ছায় ইতিহাসের চারজন কিংবদন্তি কুং ফু মাস্টার বর্তমান সময়ে এসে তাকে সাহায্য করে।", en: "A cartoonist magically summons four legendary kung fu masters into the modern world to help him." }, cast: { bn: "ভিনসেন্ট ঝাও, ড্যানি চ্যান, অ্যান্ডি অন", en: "Vincent Zhao, Danny Chan, Andy On" }, dubs: { bn: "ম্যান্ডারিন, হিন্দি ডাব, বাংলা/ইংলিশ সাবটাইটেল", en: "Mandarin, Hindi Dub, Subs" }, profile: { bn: "মার্শাল আর্ট কমেডি", en: "Martial Arts Comedy" } },
+      { year: "2014", cat: "chinese", actors: ["donnie"], title: { bn: "মাঙ্কি কিং ১", en: "The Monkey King (1)" }, summary: { bn: "এক শক্তিশালী বানর যোদ্ধা অমরত্ব ও স্বাধীনতার লড়াইয়ে স্বর্গীয় বাহিনীর মুখোমুখি হয়।", en: "Born from a magic stone, the Monkey King clashes with the armies of heaven." }, cast: { bn: "ডনি ইয়েন, চাও ইউন-ফ্যাট, অ্যারন কওক", en: "Donnie Yen, Chow Yun-fat, Aaron Kwok" }, dubs: { bn: "ম্যান্ডারিন, হিন্দি ডাব, ইংলিশ ডাব", en: "Mandarin, Hindi Dub, English Dub" }, profile: { bn: "ফ্যান্টাসি অ্যাকশন", en: "Fantasy Action" } },
+      { year: "2016", cat: "chinese", actors: ["donnie"], title: { bn: "মাঙ্কি কিং ২", en: "The Monkey King 2" }, summary: { bn: "এক সন্ন্যাসীকে রক্ষার অভিযানে মাঙ্কি কিংকে ভয়ংকর হোয়াইট বোন ডেমনের মুখোমুখি হতে হয়।", en: "The Monkey King protects a traveling monk from the cunning White Bone Demon." }, cast: { bn: "অ্যারন কওক, গং লি, ফেং শাওফেং", en: "Aaron Kwok, Gong Li, Feng Shaofeng" }, dubs: { bn: "ম্যান্ডারিন, হিন্দি ডাব, ইংলিশ ডাব", en: "Mandarin, Hindi Dub, English Dub" }, profile: { bn: "ফ্যান্টাসি অ্যাকশন", en: "Fantasy Action" } },
+
+      // Kanchana / কাঞ্চনজঙ্ঘা ১, ২, ৩ (Muni Series)
+      { year: "2011", cat: "south", actors: ["lawrence"], title: { bn: "কাঞ্চনা ১ (Muni 2)", en: "Kanchana 1 (Muni 2)" }, summary: { bn: "ভূতভয়ে কাতর এক যুবকের শরীরে প্রতিশোধপরায়ণ আত্মা ভর করলে ভয় আর হাসির দারুণ গল্প শুরু হয়।", en: "A fearful man gets possessed by vengeful spirits, blending chills with comedy." }, cast: { bn: "রাঘব লরেন্স, রাই লক্ষ্মী", en: "Raghava Lawrence, Raai Laxmi" }, dubs: { bn: "তামিল, হিন্দি ডাব, বাংলা ডাব", en: "Tamil, Hindi Dub, Bangla Dub" }, profile: { bn: "হরর কমেডি", en: "Horror Comedy" } },
+      { year: "2015", cat: "south", actors: ["lawrence"], title: { bn: "কাঞ্চনা ২ (Ganga)", en: "Kanchana 2 (Ganga)" }, summary: { bn: "এক টিভি চ্যানেলের দল ভৌতিক শুটিং করতে গিয়ে পুরনো আত্মাদের প্রতিশোধের জালে আটকে পড়ে।", en: "A TV crew filming a ghost show gets trapped in a terrifying revenge story." }, cast: { bn: "রাঘব লরেন্স, তাপসী পান্নু", en: "Raghava Lawrence, Taapsee Pannu" }, dubs: { bn: "তামিল, হিন্দি ডাব, বাংলা ডাব", en: "Tamil, Hindi Dub, Bangla Dub" }, profile: { bn: "হরর কমেডি", en: "Horror Comedy" } },
+      { year: "2019", cat: "south", actors: ["lawrence"], title: { bn: "কাঞ্চনা ৩", en: "Kanchana 3" }, summary: { bn: "পুরনো এক পারিবারিক বাড়িতে গিয়ে রাঘব আবারও নতুন আত্মাদের রহস্য ও প্রতিশোধের মুখে পড়ে।", en: "Raghava returns to an ancestral house and confronts a new wave of restless spirits." }, cast: { bn: "রাঘব লরেন্স, ওভিয়া, বেদিকা", en: "Raghava Lawrence, Oviya, Vedhika" }, dubs: { bn: "তামিল, হিন্দি ডাব, বাংলা ডাব", en: "Tamil, Hindi Dub, Bangla Dub" }, profile: { bn: "হরর কমেডি", en: "Horror Comedy" } },
+
+      // Bangla Movies
+      { year: "2016", cat: "bangla", actors: [], title: { bn: "আয়নাবাজি", en: "Aynabaji" }, summary: { bn: "একজন প্রতিভাবান অভিনেতা টাকার বিনিময়ে আসল অপরাধীদের হয়ে জেল খাটে, কিন্তু একদিন নিজেই বড় ফাঁদে পড়ে যায়।", en: "A gifted actor swaps places with criminals in jail for money until a twist traps him." }, cast: { bn: "চঞ্চল চৌধুরী, নাবিলা", en: "Chanchal Chowdhury, Nabila" }, dubs: { bn: "বাংলা (মূল)", en: "Bangla (Original)" }, profile: { bn: "ক্রাইম থ্রিলার", en: "Crime Thriller" } },
+      { year: "2022", cat: "bangla", actors: [], title: { bn: "হাওয়া", en: "Hawa" }, summary: { bn: "গভীর সমুদ্রে মাছ ধরার ট্রলারে এক রহস্যময়ী মেয়ে উঠে আসার পর জেলেদের মাঝে অদ্ভুত ঘটনা ঘটতে থাকে।", en: "Strange events unfold on a deep-sea fishing trawler after a mysterious woman boards." }, cast: { bn: "চঞ্চল চৌধুরী, নাজিফা তুষি, শরিফুল রাজ", en: "Chanchal Chowdhury, Nazifa Tushi, Sariful Razz" }, dubs: { bn: "বাংলা (মূল)", en: "Bangla (Original)" }, profile: { bn: "মিস্ট্রি ড্রামা", en: "Mystery Drama" } },
+      { year: "2023", cat: "bangla", actors: [], title: { bn: "সুড়ঙ্গ", en: "Surongo" }, summary: { bn: "প্রেমিকার স্বপ্ন পূরণ করতে গিয়ে এক ইলেকট্রিশিয়ান ব্যাংক ডাকাতির এক ভয়ংকর পরিকল্পনা করে।", en: "An electrician digs a daring tunnel to rob a bank and fulfill his wife's desires." }, cast: { bn: "আফরান নিশো, তমা মির্জা", en: "Afran Nisho, Toma Mirza" }, dubs: { bn: "বাংলা (মূল)", en: "Bangla (Original)" }, profile: { bn: "থ্রিলার / ড্রামা", en: "Thriller / Drama" } }
+    ];
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.getElementById("langScreen").style.display = "none";
+      document.getElementById("appScreen").style.display = "block";
+      render();
+    }
+
+    function toggleLang() {
+      setLang(currentLang === "bn" ? "en" : "bn");
+    }
+
+    function filterByActor(actorId) {
+      selectedActor = selectedActor === actorId ? null : actorId;
+      render();
+    }
+
+    function setCat(cat) {
+      selectedCat = cat;
+      render();
+    }
+
+    function render() {
+      const t = uiText[currentLang];
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+
+      document.getElementById("starsHeading").textContent = t.starsHeading;
+      document.getElementById("moviesHeading").textContent = t.moviesHeading;
+      document.getElementById("toggleLangBtn").textContent = t.switchBtn;
+      document.getElementById("searchInput").placeholder = t.searchPh;
+
+      const clearBtn = document.getElementById("clearFilterBtn");
+      clearBtn.textContent = t.clearFilter;
+      clearBtn.style.display = selectedActor ? "inline-block" : "none";
+
+      // Categories
+      document.getElementById("categoryRow").innerHTML = Object.keys(t.cats).map(key => `
+        <button class="chip ${selectedCat === key ? "active" : ""}" onclick="setCat('${key}')">${t.cats[key]}</button>
+      `).join("");
+
+      // Stars
+      document.getElementById("starsRow").innerHTML = actors.map(a => `
+        <div class="star-card ${selectedActor === a.id ? "active" : ""}" onclick="filterByActor('${a.id}')">
+          <div class="avatar">${a.initials}</div>
+          <div class="star-name">${a.name[currentLang]}</div>
+        </div>
+      `).join("");
+
+      // Filtered Movies
+      const filtered = movies.filter(m => {
+        if (selectedCat !== "all" && m.cat !== selectedCat) return false;
+        if (selectedActor && !m.actors.includes(selectedActor)) return false;
+        if (!q) return true;
+        const text = (m.title.bn + " " + m.title.en + " " + m.cast.bn + " " + m.cast.en).toLowerCase();
+        return text.includes(q);
+      });
+
+      document.getElementById("movieCount").textContent = filtered.length;
+
+      const listEl = document.getElementById("movieList");
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty">${t.empty}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(m => `
+        <article class="movie-card">
+          <div class="movie-top">
+            <h3 class="movie-title">${m.title[currentLang]}</h3>
+            <span class="year-tag">${m.year}</span>
+          </div>
+          <p class="summary">${m.summary[currentLang]}</p>
+          <div class="meta-grid">
+            <div><span class="meta-label">${t.leadLabel}:</span> ${m.cast[currentLang]}</div>
+            <div><span class="meta-label">${t.dubLabel}:</span> ${m.dubs[currentLang]}</div>
+            <div><span class="meta-label">${t.profileLabel}:</span> ${m.profile[currentLang]}</div>
+          </div>
+        </article>
+      `).join("");
+    }
+  </script>
+</body>
+</html>
